@@ -62,13 +62,19 @@ class _CacheItem(Generic[_R]):
 
 @final
 class _LRUCacheWrapper(Generic[_R]):
-    def __init__(
-        self,
-        fn: _CB[_R],
-        maxsize: Optional[int],
-        typed: bool,
-        ttl: Optional[float],
-    ) -> None:
+    def __init__(self, fn: _CB[_R], maxsize: Optional[int], typed: bool, ttl: Optional[float]) -> None:
+        """TODO: Implement this function"""
+        self.__wrapped__ = fn
+        self.__maxsize__ = maxsize
+        self.__typed = typed
+        self.__ttl = ttl
+        self.__hits = 0
+        self.__misses = 0
+        self.__cache: OrderedDict[Hashable, _CacheItem[_R]] = OrderedDict()
+        self.__tasks: Set[asyncio.Task[_R]] = set()
+        self.__closed = False
+    
+        # Copy function attributes
         try:
             self.__module__ = fn.__module__
         except AttributeError:
@@ -93,18 +99,9 @@ class _LRUCacheWrapper(Generic[_R]):
             self.__dict__.update(fn.__dict__)
         except AttributeError:
             pass
-        # set __wrapped__ last so we don't inadvertently copy it
-        # from the wrapped function when updating __dict__
+    
+        # Mark as coroutine
         self._is_coroutine = _is_coroutine
-        self.__wrapped__ = fn
-        self.__maxsize = maxsize
-        self.__typed = typed
-        self.__ttl = ttl
-        self.__cache: OrderedDict[Hashable, _CacheItem[_R]] = OrderedDict()
-        self.__closed = False
-        self.__hits = 0
-        self.__misses = 0
-        self.__tasks: Set["asyncio.Task[_R]"] = set()
 
     def cache_invalidate(self, /, *args: Hashable, **kwargs: Any) -> bool:
         key = _make_key(args, kwargs, self.__typed)
