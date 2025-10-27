@@ -51,13 +51,15 @@ class _CacheParameters(TypedDict):
 @final
 @dataclasses.dataclass
 class _CacheItem(Generic[_R]):
-    fut: "asyncio.Future[_R]"
+    fut: 'asyncio.Future[_R]'
     later_call: Optional[asyncio.Handle]
 
     def cancel(self) -> None:
+        """Cancel the future and any scheduled later call."""
+        if not self.fut.done():
+            self.fut.cancel()
         if self.later_call is not None:
             self.later_call.cancel()
-            self.later_call = None
 
 
 @final
