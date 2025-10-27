@@ -107,14 +107,8 @@ class _LRUCacheWrapper(Generic[_R]):
         self.__tasks: Set["asyncio.Task[_R]"] = set()
 
     def cache_invalidate(self, /, *args: Hashable, **kwargs: Any) -> bool:
-        key = _make_key(args, kwargs, self.__typed)
-
-        cache_item = self.__cache.pop(key, None)
-        if cache_item is None:
-            return False
-        else:
-            cache_item.cancel()
-            return True
+        """TODO: Implement this function"""
+        pass
 
     def cache_clear(self) -> None:
         self.__hits = 0
